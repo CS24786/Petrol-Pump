@@ -24,8 +24,8 @@ export const NAV_SECTIONS = [
     category: 'SALES',
     items: [
       { id: 'meter-daily-sales', label: 'Meter & Daily Sales', icon: Gauge },
-      { id: 'company-sales', label: 'Company Sales (Trucks)', icon: Truck },
-      { id: 'customer-ledgers', label: 'Customer Ledgers / Khata', icon: Users }
+      { id: 'company-sales', label: 'Company Sales', icon: Truck },
+      { id: 'customer-ledgers', label: 'Customer Ledgers', icon: Users }
     ]
   },
   {
@@ -74,12 +74,9 @@ export default function Sidebar({ activeTab, setActiveTab, onLogout }) {
       <div className="px-5 py-5 border-b border-slate-800/80 flex items-center">
         <div className="flex items-center gap-2.5">
           <img
-            src="./logo.png"
+            src="./logo1.png"
             alt="Diyal Logo"
             className="h-9 w-auto object-contain shrink-0 drop-shadow-sm"
-            onError={(e) => {
-              e.target.src = './logo.jpg';
-            }}
           />
           <div className="flex flex-col leading-none">
             <span className="text-xl font-black tracking-wider text-white">
@@ -111,8 +108,8 @@ export default function Sidebar({ activeTab, setActiveTab, onLogout }) {
                   key={item.id}
                   onClick={() => setActiveTab(item.id)}
                   className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs transition-all duration-150 cursor-pointer ${isActive
-                      ? 'bg-[#152544] border border-blue-500/30 text-white font-bold shadow-md shadow-blue-950/40'
-                      : 'text-slate-400 hover:text-white hover:bg-white/5 font-medium'
+                    ? 'bg-[#152544] border border-blue-500/30 text-white font-bold shadow-md shadow-blue-950/40'
+                    : 'text-slate-400 hover:text-white hover:bg-white/5 font-medium'
                     }`}
                 >
                   <div className="flex items-center gap-3 truncate">
@@ -122,8 +119,8 @@ export default function Sidebar({ activeTab, setActiveTab, onLogout }) {
 
                   {item.badge && (
                     <span className={`px-1.5 py-0.5 rounded text-[9px] font-bold font-mono tracking-wider ${isActive
-                        ? 'bg-blue-500/30 text-blue-200 border border-blue-400/40'
-                        : 'bg-blue-950/80 text-blue-400 border border-blue-800/40'
+                      ? 'bg-blue-500/30 text-blue-200 border border-blue-400/40'
+                      : 'bg-blue-950/80 text-blue-400 border border-blue-800/40'
                       }`}>
                       {item.badge}
                     </span>
@@ -138,7 +135,7 @@ export default function Sidebar({ activeTab, setActiveTab, onLogout }) {
       {/* Bottom Subtle Watermark Emblem */}
       <div className="absolute -bottom-6 -left-6 pointer-events-none opacity-5">
         <img
-          src="./logo.png"
+          src="./logo1.png"
           alt=""
           className="w-36 h-48 object-contain filter grayscale invert"
         />

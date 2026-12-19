@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Electron-builder artifacts (published via GitHub Releases)
+release/win-unpacked/
+release/*.blockmap
+release/builder-debug.yml
+release/*Setup*.exe

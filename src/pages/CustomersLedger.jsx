@@ -63,8 +63,9 @@ export default function CustomersLedger({
   // New Customer Form State
   const [newCustName, setNewCustName] = useState('');
   const [newCustCompany, setNewCustCompany] = useState('');
+  const [newCustContactPerson, setNewCustContactPerson] = useState('');
+  const [newCustSerialNo, setNewCustSerialNo] = useState('');
   const [newCustPhone, setNewCustPhone] = useState('');
-  const [newCustAddress, setNewCustAddress] = useState('');
   const [newCustCreditLimit, setNewCustCreditLimit] = useState('');
   const [newCustOpeningBalance, setNewCustOpeningBalance] = useState('');
   const [newCustBalanceType, setNewCustBalanceType] = useState('Receivable');
@@ -84,11 +85,10 @@ export default function CustomersLedger({
   const pumpAddress = settingsList?.find(s => s.key === 'pumpAddress')?.value || 'Chiniot Road, Chak Jhumra, FSD.';
   const pumpPhone = settingsList?.find(s => s.key === 'pumpPhone')?.value || '+92 300 7654321 | +92 321 9876543';
 
-  // Initialize default to M.B GOODS
+  // Initialize default to first customer
   useEffect(() => {
     if (customers && customers.length > 0 && !selectedCustomerId) {
-      const mb = customers.find(c => c.name.includes('M.B GOODS')) || customers[0];
-      setSelectedCustomerId(String(mb.id));
+      setSelectedCustomerId(String(customers[0].id));
     }
   }, [customers, selectedCustomerId]);
 
@@ -404,8 +404,9 @@ export default function CustomersLedger({
     const newId = await db.customers.add({
       name: newCustName.trim().toUpperCase(),
       company: newCustCompany.trim(),
+      contactPerson: newCustContactPerson.trim(),
+      serialNo: newCustSerialNo.trim(),
       phone: newCustPhone.trim(),
-      address: newCustAddress.trim(),
       creditLimit: credLimit,
       openingBalance: opBal,
       balanceType: newCustBalanceType,
@@ -418,8 +419,9 @@ export default function CustomersLedger({
 
     setNewCustName('');
     setNewCustCompany('');
+    setNewCustContactPerson('');
+    setNewCustSerialNo('');
     setNewCustPhone('');
-    setNewCustAddress('');
     setNewCustCreditLimit('');
     setNewCustOpeningBalance('');
     setNewCustNotes('');
@@ -1098,10 +1100,9 @@ export default function CustomersLedger({
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b pb-4 border-slate-200">
                 <div className="flex items-center gap-3">
                   <img 
-                    src="./logo.png" 
+                    src="./logo1.png" 
                     alt="Diyal Logo" 
                     className="h-12 sm:h-14 w-auto object-contain shrink-0 drop-shadow-xs"
-                    onError={e => { e.target.src = './logo.jpg'; }}
                   />
                   <div className="flex flex-col leading-none">
                     <h2 className="text-xl sm:text-2xl font-black text-slate-950 tracking-wider uppercase font-sans">
@@ -1178,19 +1179,27 @@ export default function CustomersLedger({
                     </div>
                     <div className="flex">
                       <span className="w-32 text-slate-500 font-medium">Contact Person:</span>
-                      <span className="text-slate-800 font-medium">M. Bilal</span>
+                      <span className="text-slate-800 font-medium">{activeCustomer?.contactPerson || '-'}</span>
                     </div>
                     <div className="flex">
                       <span className="w-32 text-slate-500 font-medium">Phone:</span>
-                      <span className="font-mono text-slate-800">{activeCustomer?.phone || '+92 301 5551234'}</span>
+                      <span className="font-mono text-slate-800">{activeCustomer?.phone || '-'}</span>
                     </div>
-                    <div className="flex">
-                      <span className="w-32 text-slate-500 font-medium shrink-0">Address:</span>
-                      <span className="text-slate-700">{activeCustomer?.address || 'Terminal #4, Goods Forwarding Agency, Lahore / Multan Road'}</span>
-                    </div>
+                    {activeCustomer?.serialNo && (
+                      <div className="flex">
+                        <span className="w-32 text-slate-500 font-medium">Serial No / Code:</span>
+                        <span className="font-mono text-slate-800 font-semibold">{activeCustomer.serialNo}</span>
+                      </div>
+                    )}
+                    {activeCustomer?.address && (
+                      <div className="flex">
+                        <span className="w-32 text-slate-500 font-medium shrink-0">Address:</span>
+                        <span className="text-slate-700">{activeCustomer.address}</span>
+                      </div>
+                    )}
                     <div className="flex">
                       <span className="w-32 text-slate-500 font-medium">Customer Type:</span>
-                      <span className="text-slate-800">Transport Company</span>
+                      <span className="text-slate-800">{activeCustomer?.company ? 'Transport Company' : 'Fleet Account'}</span>
                     </div>
                   </div>
                 </div>
@@ -1476,6 +1485,19 @@ export default function CustomersLedger({
                   />
                 </div>
                 <div>
+                  <label className="block font-bold text-slate-700 mb-1">Contact Person</label>
+                  <input
+                    type="text"
+                    value={newCustContactPerson}
+                    onChange={e => setNewCustContactPerson(e.target.value)}
+                    placeholder="e.g. Tariq Mehmood"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 focus:bg-white focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
                   <label className="block font-bold text-slate-700 mb-1">Phone Number</label>
                   <input
                     type="text"
@@ -1485,17 +1507,16 @@ export default function CustomersLedger({
                     className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl font-mono text-slate-900 focus:bg-white focus:outline-none"
                   />
                 </div>
-              </div>
-
-              <div>
-                <label className="block font-bold text-slate-700 mb-1">Address / Terminal</label>
-                <input
-                  type="text"
-                  value={newCustAddress}
-                  onChange={e => setNewCustAddress(e.target.value)}
-                  placeholder="Bypass Road, Goods Terminal"
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 focus:bg-white focus:outline-none"
-                />
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Serial Number / Acc #</label>
+                  <input
+                    type="text"
+                    value={newCustSerialNo}
+                    onChange={e => setNewCustSerialNo(e.target.value)}
+                    placeholder="e.g. CUST-101"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl font-mono text-slate-900 focus:bg-white focus:outline-none"
+                  />
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">

@@ -366,10 +366,9 @@ export default function ShiftsClosing() {
         <div className="flex items-start justify-between border-b-2 border-slate-900 pb-4 mb-5">
           <div className="flex items-center gap-3">
             <img
-              src="./logo.png"
+              src="./logo1.png"
               alt="Diyal Logo"
               className="h-10 w-auto object-contain shrink-0"
-              onError={(e) => { e.target.src = './logo.jpg'; }}
             />
             <div>
               <h1 className="text-xl font-black tracking-wider text-slate-900 leading-none">

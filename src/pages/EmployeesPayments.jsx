@@ -1548,10 +1548,9 @@ export default function EmployeesPayments() {
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b pb-4 border-slate-200">
                 <div className="flex items-center gap-3">
                   <img 
-                    src="./logo.png" 
+                    src="./logo1.png" 
                     alt="Diyal Logo" 
                     className="h-12 sm:h-14 w-auto object-contain shrink-0 drop-shadow-xs"
-                    onError={e => { e.target.src = './logo.jpg'; }}
                   />
                   <div className="flex flex-col leading-none">
                     <h2 className="text-xl sm:text-2xl font-black text-slate-950 tracking-wider uppercase font-sans">

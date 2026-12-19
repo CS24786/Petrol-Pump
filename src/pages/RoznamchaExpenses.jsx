@@ -243,8 +243,69 @@ export default function RoznamchaExpenses() {
   // ROZNAMCHA (DAILY CASHBOOK) AUDIT & RECONCILIATION FOR SELECTED DATE
   // =========================================================================
   const dailyRoznamcha = useMemo(() => {
-    // Base cash float at day opening
-    const baseOpeningCash = 85000;
+    // Dynamic opening cash calculation:
+    // Base configured safe float (defaults to 0 in clean state) + Net Cash In/Out for all previous dates (< selectedDate)
+    const initialSafeFloat = Number(settingsList?.find(s => s.key === 'initialSafeCashFloat')?.value) || 0;
+
+    let priorCashIn = 0;
+    let priorCashOut = 0;
+
+    // 1. Prior Meter Retail Cash Sales
+    const priorMeterReadings = meterReadings?.filter(r => r.date < selectedDate) || [];
+    const priorSales = sales?.filter(s => s.date < selectedDate) || [];
+
+    const priorDates = Array.from(new Set([
+      ...priorMeterReadings.map(r => r.date),
+      ...priorSales.map(s => s.date)
+    ]));
+
+    priorDates.forEach(pDate => {
+      const pMeters = priorMeterReadings.filter(r => r.date === pDate);
+      const pSales = priorSales.filter(s => s.date === pDate);
+      const pMeterSales = pMeters.reduce((sum, r) => sum + (Number(r.salesAmount) || 0), 0);
+      const pCompanyFuel = pSales.filter(s => !s.isRetail).reduce((sum, s) => sum + (Number(s.dieselAmount) || 0), 0);
+      const pDirectRetail = pSales.filter(s => s.isRetail).reduce((sum, s) => sum + (Number(s.paidAmount) || 0), 0);
+      let pMeterCash = pMeters.length > 0 ? Math.max(pDirectRetail, pMeterSales - pCompanyFuel) : pDirectRetail;
+      priorCashIn += pMeterCash;
+    });
+
+    // 2. Prior Spot Cash on Truck Challans
+    priorSales.filter(s => !s.isRetail && Number(s.paidAmount) > 0).forEach(s => {
+      priorCashIn += Number(s.paidAmount);
+    });
+
+    // 3. Prior Customer Khata (Cash In)
+    (ledgerEntries?.filter(e => e.date < selectedDate) || []).forEach(e => {
+      if (Number(e.inAmount) > 0 && e.paymentMethod !== 'Bank Transfer') {
+        priorCashIn += Number(e.inAmount);
+      }
+    });
+
+    // 4. Prior Other Cash Income
+    (expenses?.filter(e => e.date < selectedDate) || []).forEach(e => {
+      if (e.type === 'Income' && e.paymentMethod === 'Cash') {
+        priorCashIn += Number(e.amount);
+      }
+    });
+
+    // 5. Prior Operating Expenses (Cash Out)
+    (expenses?.filter(e => e.date < selectedDate) || []).forEach(e => {
+      if (e.type !== 'Income') {
+        priorCashOut += Number(e.amount);
+      }
+    });
+
+    // 6. Prior Supplier Cash Payments
+    (supplierPayments?.filter(sp => sp.date < selectedDate && sp.paymentMethod !== 'Bank Transfer') || []).forEach(sp => {
+      priorCashOut += Number(sp.amount);
+    });
+
+    // 7. Prior Staff Wages (Cash Out)
+    (employeePayments?.filter(ep => ep.date < selectedDate && ep.paymentMethod !== 'Bank Transfer') || []).forEach(ep => {
+      priorCashOut += Number(ep.amount);
+    });
+
+    const baseOpeningCash = Math.max(0, initialSafeFloat + (priorCashIn - priorCashOut));
 
     // -----------------------------------------------------------------------
     // 1. CASH INFLOWS (Money Received on this date)
@@ -457,7 +518,7 @@ export default function RoznamchaExpenses() {
       denominations,
       isBalanced: true
     };
-  }, [sales, meterReadings, ledgerEntries, expenses, supplierPayments, employeePayments, selectedDate]);
+  }, [sales, meterReadings, ledgerEntries, expenses, supplierPayments, employeePayments, selectedDate, settingsList]);
 
   // Filtered Expenses List for Tab 2
   const filteredExpenses = useMemo(() => {
@@ -554,9 +615,25 @@ export default function RoznamchaExpenses() {
             <Banknote className="w-5 h-5" />
           </div>
           <div className="flex-1 min-w-0">
-            <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block truncate">
-              Opening Cash Float
-            </span>
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block truncate">
+                Opening Cash Float
+              </span>
+              <button
+                onClick={async () => {
+                  const curr = Number(settingsList?.find(s => s.key === 'initialSafeCashFloat')?.value) || 0;
+                  const val = prompt('Set Starting Safe Float (PKR):', String(curr));
+                  if (val !== null) {
+                    const parsed = parseFloat(val) || 0;
+                    await db.settings.put({ key: 'initialSafeCashFloat', value: parsed });
+                  }
+                }}
+                className="text-[10px] text-blue-600 hover:text-blue-800 font-semibold cursor-pointer underline"
+                title="Configure baseline safe opening cash"
+              >
+                Set Float
+              </button>
+            </div>
             <div className="text-xl font-black text-slate-900 font-mono tracking-tight mt-0.5 truncate">
               {formatCurrency(dailyRoznamcha.openingCash)}
             </div>
@@ -1280,10 +1357,9 @@ export default function RoznamchaExpenses() {
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b pb-4 border-slate-200">
                 <div className="flex items-center gap-3">
                   <img 
-                    src="./logo.png" 
+                    src="./logo1.png" 
                     alt="Diyal Logo" 
                     className="h-12 sm:h-14 w-auto object-contain shrink-0 drop-shadow-xs"
-                    onError={e => { e.target.src = './logo.jpg'; }}
                   />
                   <div className="flex flex-col leading-none">
                     <h2 className="text-xl sm:text-2xl font-black text-slate-950 tracking-wider uppercase font-sans">

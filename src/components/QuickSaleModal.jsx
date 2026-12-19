@@ -29,11 +29,10 @@ export default function QuickSaleModal({ isOpen, onClose, onSaleSaved }) {
   const fuelRates = useLiveQuery(() => db.fuelRates.toArray(), []);
   const lastSale = useLiveQuery(() => db.sales.orderBy('id').last(), []);
 
-  // Initialize customer default to M.B GOODS
+  // Initialize customer default to first customer
   useEffect(() => {
     if (customers && customers.length > 0 && !customerId) {
-      const mb = customers.find(c => c.name.includes('M.B GOODS')) || customers[0];
-      setCustomerId(String(mb.id));
+      setCustomerId(String(customers[0].id));
     }
   }, [customers, customerId]);
 
@@ -106,7 +105,7 @@ export default function QuickSaleModal({ isOpen, onClose, onSaleSaved }) {
       date,
       serialNo: serialNo.trim(),
       customerId: isRetailSale ? null : Number(customerId),
-      customerName: isRetailSale ? 'Walk-in / Retail' : (selectedCust ? selectedCust.name : 'M.B GOODS'),
+      customerName: isRetailSale ? 'Walk-in / Retail' : (selectedCust ? selectedCust.name : 'Customer'),
       isRetail: isRetailSale,
       vehicleNo: isRetailSale ? 'Walk-in Retail' : (vehicleNo.trim().toUpperCase() || 'General'),
       transactionType: fuelType,

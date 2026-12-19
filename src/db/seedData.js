@@ -1,5 +1,4 @@
 import { db } from './db';
-import { hashPassword } from '../utils/auth';
 
 export const oct2026RawSales = [
   // 01-Oct-2026
@@ -262,35 +261,9 @@ export const oct2026RawSales = [
   { date: '2026-10-13', serialNo: '1000', vehicleNo: '232', type: 'Diesel', litres: 162, rate: 397.45, dieselAmount: 64387, cash: 3000, mobilOil: 0 },
 ];
 
-// 1. Ensure minimal system defaults exist (Admin login + basic station settings + 0-stock tanks)
-// Starts with ZERO sales, ZERO customers, ZERO meter readings, ZERO expenses.
+// 1. Ensure minimal system defaults exist (basic station settings + fuel rates; NO hardcoded passwords)
+// Starts with ZERO users (triggers one-time Sign Up on first launch), ZERO sales, ZERO customers.
 export async function ensureSystemInitialized() {
-  // Ensure User Accounts for Desktop Login Authentication exist
-  const userCount = await db.users.count();
-  if (userCount === 0) {
-    const adminHash = await hashPassword('admin');
-    await db.users.bulkPut([
-      {
-        id: 1,
-        username: 'admin',
-        passwordHash: adminHash,
-        name: 'Station Administrator',
-        role: 'Administrator',
-        status: 'Active',
-        createdAt: new Date().toISOString()
-      },
-      {
-        id: 2,
-        username: 'cashier',
-        passwordHash: adminHash,
-        name: 'Naveed Akhtar',
-        role: 'Cashier',
-        status: 'Active',
-        createdAt: new Date().toISOString()
-      }
-    ]);
-  }
-
   // Ensure default Settings exist
   const settingsCount = await db.settings.count();
   if (settingsCount === 0) {
@@ -369,6 +342,10 @@ export async function wipeAllData(preserveProfileAndUsers = true) {
     }
   });
 
+  try {
+    await db.settings.delete('initialSafeCashFloat');
+  } catch (e) {}
+
   if (!preserveProfileAndUsers) {
     await db.users.clear();
     await db.settings.clear();
@@ -377,6 +354,14 @@ export async function wipeAllData(preserveProfileAndUsers = true) {
 
   localStorage.setItem('PP_IS_SAMPLE_LOADED', 'false');
   localStorage.setItem('PP_SAMPLE_DATA_LOADED', 'false');
+  // Clean all drawer denomination keys from localStorage
+  try {
+    Object.keys(localStorage).forEach(k => {
+      if (k.startsWith('diyal_drawer_denom_')) {
+        localStorage.removeItem(k);
+      }
+    });
+  } catch (e) {}
   return true;
 }
 

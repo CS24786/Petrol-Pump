@@ -379,7 +379,7 @@ export default function Reports() {
   const customerBreakdown = useMemo(() => {
     const map = {};
     filteredSales.forEach(s => {
-      const cName = s.isRetail ? 'Walk-in Retail Motorists' : (s.customerName || 'M.B GOODS');
+      const cName = s.isRetail ? 'Walk-in Retail Motorists' : (s.customerName || 'Customer');
       if (!map[cName]) {
         map[cName] = {
           name: cName,
@@ -415,7 +415,7 @@ export default function Reports() {
       s.date,
       s.serialNo || `CHL-${s.id}`,
       `"${s.vehicleNo || 'Retail'}"`,
-      `"${s.isRetail ? 'Walk-in Retail' : (s.customerName || 'M.B GOODS')}"`,
+      `"${s.isRetail ? 'Walk-in Retail' : (s.customerName || 'Customer')}"`,
       s.fuelType || 'Diesel',
       s.litres || 0,
       s.rate || 0,
@@ -1158,7 +1158,7 @@ export default function Reports() {
                       <td className="py-3 px-4 font-mono text-slate-600">{formatDateDisplay(s.date)}</td>
                       <td className="py-3 px-4 font-mono font-bold text-slate-900">{s.serialNo}</td>
                       <td className="py-3 px-4 font-mono font-bold text-slate-800">{s.vehicleNo}</td>
-                      <td className="py-3 px-4 text-slate-600">{s.customerName || 'M.B GOODS'}</td>
+                      <td className="py-3 px-4 text-slate-600">{s.customerName || 'Customer'}</td>
                       <td className="py-3 px-4 text-right font-mono font-bold text-slate-900">{formatNumber(s.litres, 2)} L</td>
                       <td className="py-3 px-4 text-right font-mono text-slate-600">Rs {formatNumber(s.rate, 2)}</td>
                       <td className="py-3 px-4 text-right font-mono font-semibold text-slate-900">{formatCurrency(s.dieselAmount)}</td>
@@ -1226,7 +1226,7 @@ export default function Reports() {
                       <td className="py-3 px-4 font-mono text-slate-600">{formatDateDisplay(s.date)}</td>
                       <td className="py-3 px-4 font-mono font-bold text-slate-900">{s.serialNo || `SL-${s.id}`}</td>
                       <td className="py-3 px-4 font-mono font-bold text-slate-800">{s.vehicleNo || 'Retail'}</td>
-                      <td className="py-3 px-4 text-slate-600">{s.isRetail ? 'Walk-in Retail' : (s.customerName || 'M.B GOODS')}</td>
+                      <td className="py-3 px-4 text-slate-600">{s.isRetail ? 'Walk-in Retail' : (s.customerName || 'Customer')}</td>
                       <td className="py-3 px-4">
                         <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                           s.fuelType === 'Petrol' || s.fuelType === 'PMG' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
@@ -1331,10 +1331,9 @@ export default function Reports() {
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b pb-4 border-slate-200">
                 <div className="flex items-center gap-3">
                   <img 
-                    src="./logo.png" 
+                    src="./logo1.png" 
                     alt="Diyal Logo" 
                     className="h-12 sm:h-14 w-auto object-contain shrink-0 drop-shadow-xs"
-                    onError={e => { e.target.src = './logo.jpg'; }}
                   />
                   <div className="flex flex-col leading-none">
                     <h2 className="text-xl sm:text-2xl font-black text-slate-950 tracking-wider uppercase font-sans">

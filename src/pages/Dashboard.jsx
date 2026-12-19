@@ -335,7 +335,7 @@ export default function Dashboard({ onNavigate, onOpenQuickSale, onOpenReceipt, 
         <div className="relative z-10 text-white max-w-xl flex items-center gap-4">
           <div className="h-14 sm:h-16 w-auto flex items-center justify-center shrink-0">
             <img
-              src="./logo.png"
+              src="./logo1.png"
               alt="Diyal Logo"
               className="h-12 sm:h-14 w-auto object-contain drop-shadow-md"
             />

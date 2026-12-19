@@ -1,7 +1,7 @@
 {
   "name": "petrol-pump-system",
   "private": true,
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Offline-First Petrol Pump Management System with Fleet Ledgers, Stock & Shift Closing",
   "author": "Antigravity Dev",
   "main": "electron/main.cjs",
@@ -18,7 +18,7 @@
     "electron:pack": "vite build && electron-builder --dir",
     "build:exe": "vite build && electron-builder",
     "build:release": "vite build && electron-builder --publish always",
-    "make:release": "node scripts/generate-setup.cjs"
+    "make:release": "npm run build:exe"
   },
   "dependencies": {
     "clsx": "^2.1.1",
@@ -47,7 +47,6 @@
   "build": {
     "appId": "com.diyal.petrolpump",
     "productName": "Diyal Filling Station",
-    "electronVersion": "44.7.0",
     "directories": {
       "output": "release"
     },

@@ -27,8 +27,9 @@ export default function CustomerLedgersHub({ onOpenPaymentModal, onOpenReceipt }
   const [isAddCustomerOpen, setIsAddCustomerOpen] = useState(false);
   const [newCustName, setNewCustName] = useState('');
   const [newCustCompany, setNewCustCompany] = useState('');
+  const [newCustContactPerson, setNewCustContactPerson] = useState('');
+  const [newCustSerialNo, setNewCustSerialNo] = useState('');
   const [newCustPhone, setNewCustPhone] = useState('');
-  const [newCustAddress, setNewCustAddress] = useState('');
   const [newCustCreditLimit, setNewCustCreditLimit] = useState('');
   const [newCustOpeningBalance, setNewCustOpeningBalance] = useState('');
   const [newCustBalanceType, setNewCustBalanceType] = useState('Receivable');
@@ -39,11 +40,10 @@ export default function CustomerLedgersHub({ onOpenPaymentModal, onOpenReceipt }
   const sales = useLiveQuery(() => db.sales.toArray(), []);
   const ledgerEntries = useLiveQuery(() => db.ledgerEntries.toArray(), []);
 
-  // Default to M.B GOODS or first customer
+  // Default to first customer if available
   useEffect(() => {
     if (customers && customers.length > 0 && !selectedCustomerId) {
-      const mb = customers.find(c => c.name.includes('M.B GOODS')) || customers[0];
-      setSelectedCustomerId(String(mb.id));
+      setSelectedCustomerId(String(customers[0].id));
     }
   }, [customers, selectedCustomerId]);
 
@@ -114,8 +114,9 @@ export default function CustomerLedgersHub({ onOpenPaymentModal, onOpenReceipt }
     const newId = await db.customers.add({
       name: newCustName.trim().toUpperCase(),
       company: newCustCompany.trim(),
+      contactPerson: newCustContactPerson.trim(),
+      serialNo: newCustSerialNo.trim(),
       phone: newCustPhone.trim(),
-      address: newCustAddress.trim(),
       creditLimit: credLimit,
       openingBalance: opBal,
       balanceType: newCustBalanceType,
@@ -128,8 +129,9 @@ export default function CustomerLedgersHub({ onOpenPaymentModal, onOpenReceipt }
 
     setNewCustName('');
     setNewCustCompany('');
+    setNewCustContactPerson('');
+    setNewCustSerialNo('');
     setNewCustPhone('');
-    setNewCustAddress('');
     setNewCustCreditLimit('');
     setNewCustOpeningBalance('');
     setNewCustNotes('');
@@ -391,6 +393,19 @@ export default function CustomerLedgersHub({ onOpenPaymentModal, onOpenReceipt }
                   />
                 </div>
                 <div>
+                  <label className="block font-bold text-slate-700 mb-1">Contact Person</label>
+                  <input
+                    type="text"
+                    value={newCustContactPerson}
+                    onChange={e => setNewCustContactPerson(e.target.value)}
+                    placeholder="e.g. Tariq Mehmood"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 focus:bg-white focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
                   <label className="block font-bold text-slate-700 mb-1">Contact Phone</label>
                   <input
                     type="text"
@@ -400,17 +415,16 @@ export default function CustomerLedgersHub({ onOpenPaymentModal, onOpenReceipt }
                     className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 focus:bg-white focus:outline-none font-mono"
                   />
                 </div>
-              </div>
-
-              <div>
-                <label className="block font-bold text-slate-700 mb-1">Billing Office / Yard Address</label>
-                <input
-                  type="text"
-                  value={newCustAddress}
-                  onChange={e => setNewCustAddress(e.target.value)}
-                  placeholder="Terminal #4, Goods Forwarding Agency, Lahore / Multan Road"
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 focus:bg-white focus:outline-none"
-                />
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">Serial Number / Acc #</label>
+                  <input
+                    type="text"
+                    value={newCustSerialNo}
+                    onChange={e => setNewCustSerialNo(e.target.value)}
+                    placeholder="e.g. CUST-101"
+                    className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 focus:bg-white focus:outline-none font-mono"
+                  />
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">

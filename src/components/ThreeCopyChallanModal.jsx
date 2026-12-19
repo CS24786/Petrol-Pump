@@ -94,7 +94,7 @@ export default function ThreeCopyChallanModal({ challan, pumpSettings, onClose }
           </div>
 
           <div className="flex items-center justify-center gap-2 mt-1">
-            <img src="./logo.png" alt="Diyal Logo" className="h-6 w-auto object-contain" onError={(e) => { e.target.src = './logo.jpg'; }} />
+            <img src="./logo1.png" alt="Diyal Logo" className="h-6 w-auto object-contain" />
             <h3 className="text-base font-black font-sans text-slate-950">
               {pumpName}
             </h3>
@@ -116,7 +116,7 @@ export default function ThreeCopyChallanModal({ challan, pumpSettings, onClose }
 
           <div>
             <span className="text-slate-500">Company: </span>
-            <span className="font-bold">{challan.customerName || customer?.name || 'M.B GOODS'}</span>
+            <span className="font-bold">{challan.customerName || customer?.name || 'Customer'}</span>
           </div>
           <div className="text-right">
             <span className="text-slate-500">Truck / Vehicle #: </span>

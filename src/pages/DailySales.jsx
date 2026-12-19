@@ -189,12 +189,9 @@ export default function DailySales({ onOpenQuickSale, onOpenReceipt }) {
         {/* Banner Left Info */}
         <div className="relative z-10 text-white max-w-xl flex items-center gap-3.5">
           <img
-            src="./logo.png"
+            src="./logo1.png"
             alt="Diyal Logo"
             className="h-12 w-auto object-contain shrink-0 drop-shadow-md"
-            onError={(e) => {
-              e.target.src = './logo.jpg';
-            }}
           />
           <div>
             <span className="text-white/80 text-xs sm:text-sm font-medium tracking-wide block">
@@ -542,7 +539,7 @@ export default function DailySales({ onOpenQuickSale, onOpenReceipt }) {
                         {s.isRetail ? (
                           <span className="text-slate-500 italic">Walk-in Retail</span>
                         ) : (
-                          s.customerName || 'M.B GOODS'
+                          s.customerName || 'Customer'
                         )}
                       </td>
                       <td className="py-2.5 px-3 font-mono font-bold text-slate-800">

@@ -42,7 +42,7 @@ export default function ReceiptModal({ sale, pumpSettings, onClose }) {
           {/* Header */}
           <div className="text-center pb-3 border-b border-dashed border-slate-300 space-y-1">
             <div className="flex items-center justify-center gap-2">
-              <img src="./logo.png" alt="Diyal Logo" className="h-7 w-auto object-contain" onError={(e) => { e.target.src = './logo.jpg'; }} />
+              <img src="./logo1.png" alt="Diyal Logo" className="h-7 w-auto object-contain" />
               <h2 className="text-base font-extrabold tracking-wide text-slate-950 font-sans">{pumpName}</h2>
             </div>
             <p className="text-[10px] text-slate-600">{pumpAddress}</p>
@@ -64,7 +64,7 @@ export default function ReceiptModal({ sale, pumpSettings, onClose }) {
             </div>
             <div className="flex justify-between">
               <span className="text-slate-500">Customer:</span>
-              <span className="font-bold">{isRetail ? 'Walk-in / Retail' : (sale.customerName || 'M.B GOODS')}</span>
+              <span className="font-bold">{isRetail ? 'Walk-in / Retail' : (sale.customerName || 'Customer')}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-slate-500">Vehicle #:</span>

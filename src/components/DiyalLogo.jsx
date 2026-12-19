@@ -12,12 +12,9 @@ export default function DiyalLogo({ size = 'default', light = false, showTagline
     <div className={`flex items-center gap-2.5 ${centered ? 'justify-center' : ''} select-none`}>
       {/* Official Diyal Logo matching Login screen */}
       <img
-        src="./logo.png"
+        src="./logo1.png"
         alt="Diyal Logo"
         className={`${imgHeight} w-auto object-contain shrink-0 drop-shadow-sm`}
-        onError={(e) => {
-          e.target.src = './logo.jpg';
-        }}
       />
 
       {/* Brand Text */}

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, exportDatabaseBackup, restoreDatabaseBackup } from '../db/db';
 import { ensureSystemInitialized, loadSampleTestingData, wipeAllData } from '../db/seedData';
-import { clearSessionUser } from '../utils/auth';
+import { clearSessionUser, getSessionUser, updateUserCredentials } from '../utils/auth';
 import { 
   Building2, 
   RotateCw, 
@@ -25,11 +25,14 @@ import {
   ChevronDown,
   ChevronUp,
   FileCode,
-  Laptop
+  Laptop,
+  Key,
+  Lock,
+  User
 } from 'lucide-react';
 
 export default function SettingsBackup() {
-  const currentAppVersion = 'v1.0.1';
+  const currentAppVersion = 'v1.0.2';
 
   // Notifications
   const [successMsg, setSuccessMsg] = useState('');
@@ -85,6 +88,14 @@ export default function SettingsBackup() {
   const petrolRate = fuelRates?.find(r => r.fuelType === 'Petrol')?.rate || 400.66;
   const [newDieselRate, setNewDieselRate] = useState(dieselRate);
   const [newPetrolRate, setNewPetrolRate] = useState(petrolRate);
+
+  // Account Credentials Update States
+  const activeSession = getSessionUser();
+  const [credUsername, setCredUsername] = useState(activeSession?.username || '');
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newCredPassword, setNewCredPassword] = useState('');
+  const [confirmCredPassword, setConfirmCredPassword] = useState('');
+  const [isUpdatingCreds, setIsUpdatingCreds] = useState(false);
 
   // Sync state when DB loads
   useEffect(() => {
@@ -228,6 +239,41 @@ export default function SettingsBackup() {
     }
   };
 
+  // Update Username & Password
+  const handleUpdateCredentials = async (e) => {
+    e.preventDefault();
+    setErrorMsg('');
+    setSuccessMsg('');
+
+    if (!currentPassword) {
+      setErrorMsg('Please enter your current password.');
+      return;
+    }
+    if (newCredPassword && newCredPassword !== confirmCredPassword) {
+      setErrorMsg('New passwords do not match.');
+      return;
+    }
+
+    try {
+      setIsUpdatingCreds(true);
+      const updated = await updateUserCredentials(activeSession?.id, {
+        currentPassword,
+        newUsername: credUsername,
+        newPassword: newCredPassword || undefined
+      });
+      setCredUsername(updated.username);
+      setCurrentPassword('');
+      setNewCredPassword('');
+      setConfirmCredPassword('');
+      setSuccessMsg(`Login credentials updated for @${updated.username}. Password stored securely with PBKDF2 hash.`);
+      setTimeout(() => setSuccessMsg(''), 5000);
+    } catch (err) {
+      setErrorMsg(err.message || 'Failed to update credentials.');
+    } finally {
+      setIsUpdatingCreds(false);
+    }
+  };
+
   // Wipe All Data / Clean Database (Start Fresh with 0 records)
   const handleWipeAllData = async () => {
     try {
@@ -320,7 +366,7 @@ export default function SettingsBackup() {
     setDownloadProgress(0);
 
     const targetRepo = githubRepo.trim() || 'CS24786/Petrol-Pump';
-    const tag = updateResult?.tagName || 'v1.0.1';
+    const tag = updateResult?.tagName || 'v1.0.2';
     const cleanVer = tag.replace('v', '');
     const downloadUrl = updateResult?.exeAsset?.downloadUrl || 
       `https://github.com/${targetRepo}/releases/download/${tag}/Diyal-Filling-Station-Setup-${cleanVer}.exe`;
@@ -630,6 +676,95 @@ export default function SettingsBackup() {
             RIGHT COLUMN: Remote Auto-Update & Database Safety (5 cols)
            ======================================================== */}
         <div className="lg:col-span-5 space-y-6">
+
+          {/* --------------------------------------------------------
+              CARD 0: Account Security (Update Username & Password)
+             -------------------------------------------------------- */}
+          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Key className="w-5 h-5 text-red-600" />
+                <h3 className="text-sm font-extrabold text-slate-900">
+                  Account Security (Username &amp; Password)
+                </h3>
+              </div>
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-mono text-[10px] font-bold border border-emerald-200">
+                PBKDF2 Encrypted
+              </span>
+            </div>
+
+            <form onSubmit={handleUpdateCredentials} className="space-y-3 text-xs">
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                  Username
+                </label>
+                <div className="relative">
+                  <User className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+                  <input
+                    type="text"
+                    required
+                    value={credUsername}
+                    onChange={(e) => setCredUsername(e.target.value)}
+                    placeholder="Enter username"
+                    className="w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-900 font-semibold focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                  Current Password *
+                </label>
+                <div className="relative">
+                  <Lock className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+                  <input
+                    type="password"
+                    required
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    placeholder="Verify current password"
+                    className="w-full pl-9 pr-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                    New Password
+                  </label>
+                  <input
+                    type="password"
+                    value={newCredPassword}
+                    onChange={(e) => setNewCredPassword(e.target.value)}
+                    placeholder="Optional (min 4 chars)"
+                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                    Confirm New
+                  </label>
+                  <input
+                    type="password"
+                    value={confirmCredPassword}
+                    onChange={(e) => setConfirmCredPassword(e.target.value)}
+                    placeholder="Repeat new password"
+                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-slate-900 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={isUpdatingCreds}
+                className="w-full py-2.5 bg-[#c52227] hover:bg-[#b01e23] text-white font-bold rounded-xl shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer text-xs disabled:opacity-50"
+              >
+                <ShieldCheck className="w-4 h-4" />
+                <span>{isUpdatingCreds ? 'Updating...' : 'Update Username & Password'}</span>
+              </button>
+            </form>
+          </div>
           
           {/* --------------------------------------------------------
               CARD 1: Remote System Auto-Update
@@ -960,7 +1095,7 @@ export default function SettingsBackup() {
                     Wipe All Data / Clean Database (Start Fresh)
                   </h4>
                   <p className="text-[11px] text-rose-700/90 mt-0.5">
-                    Deletes all sales, meter readings, challans, ledgers &amp; expenses (leaves admin &amp; settings)
+                    Deletes all sales, meter readings, challans, ledgers &amp; expenses (leaves user accounts &amp; settings)
                   </p>
                 </div>
               </button>
@@ -998,7 +1133,7 @@ export default function SettingsBackup() {
                 Preserved Information:
               </span>
               <p>
-                Your administrator login account (<span className="font-mono">admin</span>) and station profile settings will <strong>not</strong> be deleted. The system will start at clean ZERO (0) for live operations.
+                Your registered login account and station profile settings will <strong>not</strong> be deleted. The system will start at clean ZERO (0) for live operations.
               </p>
             </div>
 

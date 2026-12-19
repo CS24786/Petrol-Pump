@@ -79,11 +79,10 @@ export default function TruckChallans({ onOpenPaymentModal }) {
     return map;
   }, [settingsList]);
 
-  // Set default customer to M.B GOODS
+  // Set default customer to first customer
   useEffect(() => {
     if (customers && customers.length > 0 && !formCustomerId) {
-      const mb = customers.find(c => c.name.includes('M.B GOODS')) || customers[0];
-      setFormCustomerId(String(mb.id));
+      setFormCustomerId(String(customers[0].id));
     }
   }, [customers, formCustomerId]);
 
@@ -227,9 +226,9 @@ export default function TruckChallans({ onOpenPaymentModal }) {
         time: formTime,
         serialNo: formChallanNo.trim(),
         customerId: Number(formCustomerId),
-        customerName: activeCustomer?.name || 'M.B GOODS',
+        customerName: activeCustomer?.name || 'Customer',
         vehicleNo: formVehicleNo.trim(),
-        driverName: formDriverName.trim() || `Driver (${formVehicleNo.trim()})`,
+        driverName: formDriverName.trim() || `Truck (${formVehicleNo.trim()})`,
         fuelType: numLitres > 0 ? formFuelType : 'None',
         litres: numLitres,
         rate: parseFloat(formRate) || 0,
@@ -638,17 +637,18 @@ export default function TruckChallans({ onOpenPaymentModal }) {
                 </datalist>
               </div>
 
-              {/* Driver Name */}
+              {/* Serial Number (Challan #) */}
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Driver Name
+                  Serial Number (Challan #) *
                 </label>
                 <input
                   type="text"
-                  value={formDriverName}
-                  onChange={(e) => setFormDriverName(e.target.value)}
-                  placeholder="Driver name / CNIC"
-                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:outline-none"
+                  value={formChallanNo}
+                  onChange={(e) => setFormChallanNo(e.target.value)}
+                  placeholder="e.g. 1001"
+                  required
+                  className="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold font-mono text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
 

@@ -69,11 +69,10 @@ export default function CompanySummaryChallans({
     }
   }, [propCustomerId]);
 
-  // Default customer to M.B GOODS or first customer
+  // Default customer to first customer
   useEffect(() => {
     if (customers && customers.length > 0 && !selectedCustomerId) {
-      const mb = customers.find(c => c.name.includes('M.B GOODS')) || customers[0];
-      const initialId = String(mb.id);
+      const initialId = String(customers[0].id);
       setSelectedCustomerId(initialId);
       if (propSetCustomerId) propSetCustomerId(initialId);
     }
@@ -935,10 +934,9 @@ export default function CompanySummaryChallans({
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b pb-4 border-slate-200">
                 <div className="flex items-center gap-3">
                   <img 
-                    src="./logo.png" 
+                    src="./logo1.png" 
                     alt="Diyal Logo" 
                     className="h-12 sm:h-14 w-auto object-contain shrink-0 drop-shadow-xs"
-                    onError={e => { e.target.src = './logo.jpg'; }}
                   />
                   <div className="flex flex-col leading-none">
                     <h2 className="text-xl sm:text-2xl font-black text-slate-950 tracking-wider uppercase font-sans">
@@ -1015,19 +1013,27 @@ export default function CompanySummaryChallans({
                     </div>
                     <div className="flex">
                       <span className="w-32 text-slate-500 font-medium">Contact Person:</span>
-                      <span className="text-slate-800 font-medium">M. Bilal</span>
+                      <span className="text-slate-800 font-medium">{activeCustomer?.contactPerson || '-'}</span>
                     </div>
                     <div className="flex">
                       <span className="w-32 text-slate-500 font-medium">Phone:</span>
-                      <span className="font-mono text-slate-800">{activeCustomer?.phone || '+92 301 5551234'}</span>
+                      <span className="font-mono text-slate-800">{activeCustomer?.phone || '-'}</span>
                     </div>
-                    <div className="flex">
-                      <span className="w-32 text-slate-500 font-medium shrink-0">Address:</span>
-                      <span className="text-slate-700">{activeCustomer?.address || 'Terminal #4, Goods Forwarding Agency, Lahore / Multan Road'}</span>
-                    </div>
+                    {activeCustomer?.serialNo && (
+                      <div className="flex">
+                        <span className="w-32 text-slate-500 font-medium">Serial No / Code:</span>
+                        <span className="font-mono text-slate-800 font-semibold">{activeCustomer.serialNo}</span>
+                      </div>
+                    )}
+                    {activeCustomer?.address && (
+                      <div className="flex">
+                        <span className="w-32 text-slate-500 font-medium shrink-0">Address:</span>
+                        <span className="text-slate-700">{activeCustomer.address}</span>
+                      </div>
+                    )}
                     <div className="flex">
                       <span className="w-32 text-slate-500 font-medium">Customer Type:</span>
-                      <span className="text-slate-800">Transport Company</span>
+                      <span className="text-slate-800">{activeCustomer?.company ? 'Transport Company' : 'Fleet Account'}</span>
                     </div>
                   </div>
                 </div>
