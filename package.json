@@ -1,7 +1,7 @@
 {
   "name": "petrol-pump-system",
   "private": true,
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Offline-First Petrol Pump Management System with Fleet Ledgers, Stock & Shift Closing",
   "author": "Antigravity Dev",
   "main": "electron/main.cjs",

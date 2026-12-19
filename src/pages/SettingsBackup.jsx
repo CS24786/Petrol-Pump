@@ -32,7 +32,15 @@ import {
 } from 'lucide-react';
 
 export default function SettingsBackup() {
-  const currentAppVersion = 'v1.0.2';
+  const [currentAppVersion, setCurrentAppVersion] = useState('v1.0.3');
+
+  useEffect(() => {
+    if (window.electronAPI?.getAppVersion) {
+      window.electronAPI.getAppVersion().then((ver) => {
+        if (ver) setCurrentAppVersion(`v${ver.replace(/^v/i, '')}`);
+      }).catch(() => {});
+    }
+  }, []);
 
   // Notifications
   const [successMsg, setSuccessMsg] = useState('');
@@ -360,54 +368,76 @@ export default function SettingsBackup() {
     }
   };
 
-  // Download New Version Handler
-  const handleDownloadUpdate = () => {
+  // Download New Version Handler (downloads silently to Temp in Electron; no Save As dialog)
+  const handleDownloadUpdate = async () => {
+    setErrorMsg('');
     setIsDownloadingUpdate(true);
     setDownloadProgress(0);
 
     const targetRepo = githubRepo.trim() || 'CS24786/Petrol-Pump';
-    const tag = updateResult?.tagName || 'v1.0.2';
-    const cleanVer = tag.replace('v', '');
+    const tag = updateResult?.tagName || currentAppVersion;
+    const cleanVer = tag.replace(/^v/i, '');
+    const fileName = updateResult?.exeAsset?.name || `Diyal-Filling-Station-Setup-${cleanVer}.exe`;
     const downloadUrl = updateResult?.exeAsset?.downloadUrl || 
-      `https://github.com/${targetRepo}/releases/download/${tag}/Diyal-Filling-Station-Setup-${cleanVer}.exe`;
+      `https://github.com/${targetRepo}/releases/download/${tag}/${fileName}`;
 
-    // Trigger browser download of installer file
+    if (window.electronAPI?.downloadUpdate) {
+      let unsubscribe = null;
+      try {
+        if (window.electronAPI.onUpdateProgress) {
+          unsubscribe = window.electronAPI.onUpdateProgress((pct) => {
+            setDownloadProgress(pct);
+          });
+        }
+        const res = await window.electronAPI.downloadUpdate(downloadUrl, fileName);
+        if (res?.success) {
+          setDownloadProgress(100);
+          setUpdateDownloaded(true);
+          setSuccessMsg(`New version (${tag}) downloaded! Click "Restart & Apply Changes" to install.`);
+        } else {
+          setErrorMsg(res?.error || 'Update download failed. Please check your internet connection.');
+        }
+      } catch (err) {
+        setErrorMsg('Update download failed: ' + (err?.message || 'Unknown error'));
+      } finally {
+        if (unsubscribe) unsubscribe();
+        setIsDownloadingUpdate(false);
+      }
+      return;
+    }
+
+    // Browser-only fallback
     const link = document.createElement('a');
     link.href = downloadUrl;
     link.target = '_blank';
-    link.download = `Diyal-Filling-Station-Setup-${cleanVer}.exe`;
+    link.download = fileName;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-
-    // Realistic progress animation
-    let current = 0;
-    const interval = setInterval(() => {
-      current += Math.floor(Math.random() * 20) + 12;
-      if (current >= 100) {
-        current = 100;
-        clearInterval(interval);
-        setDownloadProgress(100);
-        setIsDownloadingUpdate(false);
-        setUpdateDownloaded(true);
-        setSuccessMsg(`New version (${tag}) downloaded! Click "Restart & Apply Changes" to complete installation.`);
-      } else {
-        setDownloadProgress(current);
-      }
-    }, 280);
+    setDownloadProgress(100);
+    setIsDownloadingUpdate(false);
+    setUpdateDownloaded(true);
+    setSuccessMsg(`Installer (${tag}) downloaded! Run it to complete installation.`);
   };
 
-  // Restart & Apply Changes Handler
-  const handleRestartAndApply = () => {
+  // Restart & Apply Changes Handler — launches Windows Installer (UAC + Setup Wizard) and exits app
+  const handleRestartAndApply = async () => {
+    setErrorMsg('');
     setIsRestarting(true);
-    setSuccessMsg('Restarting Diyal Filling Station System & applying updates...');
-    setTimeout(() => {
-      if (window.electronAPI?.quitAndInstall) {
-        window.electronAPI.quitAndInstall();
-      } else {
-        window.location.reload();
+    setSuccessMsg('Launching installer & closing app to apply updates...');
+
+    if (window.electronAPI?.quitAndInstall) {
+      clearSessionUser();
+      const res = await window.electronAPI.quitAndInstall();
+      if (res && !res.success) {
+        setIsRestarting(false);
+        setErrorMsg(res.error || 'Could not launch installer.');
       }
-    }, 1200);
+    } else {
+      setTimeout(() => {
+        window.location.reload();
+      }, 1000);
+    }
   };
 
   return (
